@@ -37,16 +37,22 @@
     margin: 0 auto;
     padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 96px);
   }
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .hello { min-width: 0; }
   .hello small { display: block; color: var(--muted); font-size: 14px; margin-bottom: 2px; text-transform: capitalize; }
-  .hello h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
-  .avatar {
-    width: 46px; height: 46px; border-radius: 50%;
+  .hello h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who { display: flex; gap: 8px; flex-shrink: 0; }
+  .who button {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 2px solid transparent; cursor: pointer;
     display: grid; place-items: center;
-    font-weight: 700; font-size: 20px;
-    background: linear-gradient(135deg, #f7b733, #fc4a1a);
-    box-shadow: 0 6px 18px rgba(252,74,26,0.35);
+    font: inherit; font-weight: 700; font-size: 17px; color: #fff;
+    opacity: 0.45; transition: opacity .2s, transform .2s;
   }
+  .who button.on { opacity: 1; border-color: #fff; transform: scale(1.06); }
+  .who .k { background: linear-gradient(135deg, #f7b733, #fc4a1a); }
+  .who .m { background: linear-gradient(135deg, #ff7eb3, #8e44ad); }
+  .who .c { background: linear-gradient(135deg, #ff5a6e, #f5a623); font-size: 18px; }
   .hero {
     display: flex; align-items: center; gap: 18px;
     padding: 20px; border-radius: 24px;
@@ -63,6 +69,16 @@
   .hero p { color: var(--muted); font-size: 13px; line-height: 1.45; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .chip { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.1); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .mini {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px; border-radius: 18px;
+    background: var(--card); border: 1px solid var(--line);
+  }
+  .mini .ring { width: 54px; height: 54px; }
+  .mini .ring .val b { font-size: 16px; }
+  .mini strong { display: block; font-size: 14px; }
+  .mini small { color: var(--muted); font-size: 11px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .tile {
     position: relative; overflow: hidden;
@@ -70,6 +86,8 @@
     display: flex; flex-direction: column; justify-content: space-between;
     border: 1px solid var(--line);
   }
+  .grid > .tile:last-child:nth-child(odd) { grid-column: span 2; min-height: 96px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
+  .grid > .tile:last-child:nth-child(odd) h3 { margin-top: 0; }
   .tile.green  { background: linear-gradient(145deg, rgba(46,204,143,0.35), rgba(46,204,143,0.08)); }
   .tile.orange { background: linear-gradient(145deg, rgba(245,166,35,0.35), rgba(245,166,35,0.08)); }
   .tile.red    { background: linear-gradient(145deg, rgba(255,90,110,0.38), rgba(255,90,110,0.08)); }
@@ -119,7 +137,11 @@
       <small id="date"></small>
       <h1 id="hello"></h1>
     </div>
-    <div class="avatar" id="avatar"></div>
+    <div class="who">
+      <button class="k" data-who="karthik" aria-label="Karthik">K</button>
+      <button class="m" data-who="mayou" aria-label="Mayou">M</button>
+      <button class="c" data-who="couple" aria-label="Couple">❤️</button>
+    </div>
   </header>
   <main id="view"></main>
   <p class="note">Calcul automatique · <span id="ville"></span><br>Lecture traditionnelle tamoule, à titre indicatif.</p>
@@ -133,20 +155,17 @@
 
 <script>
 /* ============================================================
-   PROFIL — à modifier ici pour une autre personne
+   PROFILS — à modifier ici
    rasi : 0 Mesham, 1 Rishabam, 2 Mithunam, 3 Kadagam, 4 Simham,
           5 Kanni, 6 Thulam, 7 Viruchigam, 8 Dhanusu, 9 Makaram,
           10 Kumbam, 11 Meenam
-   nakshatra : 0 Ashwini ... 18 Moolam ... 26 Revathi (voir la liste NAKS)
+   nakshatra : 0 Ashwini ... 6 Punarpoosam ... 18 Moolam ... 26 Revathi (voir NAKS)
    ============================================================ */
-const PROFILE = {
-  name: "Karthik",
-  rasi: 8,        // Dhanusu
-  nakshatra: 18,  // Moolam
-  ville: "Dammarie-lès-Lys",
-  lat: 48.517,
-  lon: 2.633
+const PROFILES = {
+  karthik: { name: "Karthik", rasi: 8, nakshatra: 18 }, // Dhanusu, Moolam
+  mayou:   { name: "Mayou",   rasi: 2, nakshatra: 6 }   // Mithunam, Punarpoosam (Vakya)
 };
+const PLACE = { ville: "Dammarie-lès-Lys", lat: 48.517, lon: 2.633 };
 
 // ---------- CALC START ----------
 const RASI = ["Mesham","Rishabam","Mithunam","Kadagam","Simham","Kanni","Thulam","Viruchigam","Dhanusu","Makaram","Kumbam","Meenam"];
@@ -218,7 +237,7 @@ function sunTimes(day, lat, lon) {
 // Segment du rahu kalam (1 à 8) selon le jour : dim, lun, mar, mer, jeu, ven, sam
 const RAHU_SEG = [8, 2, 7, 5, 6, 4, 3];
 
-function readDay(day, p) {
+function readDay(day, p, place) {
   const at = h => new Date(day.getFullYear(), day.getMonth(), day.getDate(), h);
   const jd = julian(at(12));
   const moon = sidMoon(jd);
@@ -256,7 +275,7 @@ function readDay(day, p) {
 
   const lvl = (g, b) => chandra ? "red" : g ? "green" : b ? "red" : "orange";
 
-  const sun = sunTimes(day, p.lat, p.lon);
+  const sun = sunTimes(day, place.lat, place.lon);
   const segLen = (sun.set - sun.rise) / 8;
   const seg = RAHU_SEG[day.getDay()];
   const rahuStart = new Date(sun.rise.getTime() + (seg - 1) * segLen);
@@ -270,7 +289,36 @@ function readDay(day, p) {
       chance:  lvl([3,6,11].includes(house) && !taraBad, houseBad || taraBad),
       projet:  lvl(taraGood && !badTithi && !houseBad && !krishna, taraBad || badTithi || houseBad),
       contrat: lvl(taraGood && !badTithi && !houseBad, taraBad || badTithi || houseBad),
-      couple:  lvl([5,7,11].includes(house) || (houseGood && taraGood), houseBad && !taraGood)
+      couple:  lvl([5,7,11].includes(house) || (houseGood && taraGood), houseBad && !taraGood),
+      // Appart : chercher, visiter, se renseigner (pas signer). Pas de blocage par le tithi.
+      appart:  lvl((houseGood || [2,9].includes(house)) && !taraBad, houseBad || (taraBad && !houseGood))
+    }
+  };
+}
+
+// Lecture du couple : combine les deux journées
+function both(a, b) {
+  if (a === "red" || b === "red") return a === "green" || b === "green" ? "orange" : "red";
+  if (a === "green" && b === "green") return "green";
+  return "orange";
+}
+
+function readCouple(day, p1, p2, place) {
+  const a = readDay(day, p1, place);
+  const b = readDay(day, p2, place);
+  let score = Math.round((a.score + b.score) / 2);
+  if (a.chandra || b.chandra) score = Math.min(score, 35);
+  const anyChandra = a.chandra || b.chandra;
+  const strict = (x, y) => anyChandra ? "red" : both(x, y);
+  return {
+    day, a, b, score, chandra: anyChandra,
+    rahuStart: a.rahuStart, rahuEnd: a.rahuEnd,
+    tiles: {
+      entente:   strict(a.tiles.couple, b.tiles.couple),
+      sorties:   both(a.tiles.chance, b.tiles.chance) === "red" ? "orange" : both(a.tiles.chance, b.tiles.chance),
+      decisions: strict(a.tiles.contrat, b.tiles.contrat),
+      appart:    strict(a.tiles.appart, b.tiles.appart),
+      projet:    strict(a.tiles.projet, b.tiles.projet)
     }
   };
 }
@@ -280,13 +328,34 @@ function readDay(day, p) {
 const hm = d => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 const LABEL = { green: "Favorable", orange: "Moyen", red: "À éviter" };
 const COLOR = { green: "#2ecc8f", orange: "#f5a623", red: "#ff5a6e" };
+const colorOf = r => r.chandra ? COLOR.red : r.score >= 60 ? COLOR.green : r.score >= 45 ? COLOR.orange : COLOR.red;
 
-function headline(r) {
-  if (r.chandra) return ["Chandrashtamam", "Journée sensible : reste calme, pas de grosse décision."];
-  if (r.score >= 75) return ["Très bonne journée", "Les astres sont avec toi, fonce !"];
-  if (r.score >= 60) return ["Journée plutôt bonne", "Bon moment pour avancer tranquillement."];
-  if (r.score >= 45) return ["Journée moyenne", "Reste sur ta routine, sans prendre de risque."];
-  return ["Journée délicate", "Prudence : évite les nouveaux engagements."];
+let who = "karthik";
+let tab = 0;
+try { who = localStorage.getItem("jathagam-who") || "karthik"; } catch (e) {}
+if (!["karthik", "mayou", "couple"].includes(who)) who = "karthik";
+
+function headline(r, couple) {
+  if (r.chandra) return couple
+    ? ["Journée sensible", "Chandrashtamam pour l'un de vous : patience et douceur à deux."]
+    : ["Chandrashtamam", "Journée sensible : reste calme, pas de grosse décision."];
+  if (r.score >= 75) return ["Très bonne journée", couple ? "Belle énergie à deux, profitez-en !" : "Les astres sont avec toi, fonce !"];
+  if (r.score >= 60) return ["Journée plutôt bonne", couple ? "Bon moment pour avancer ensemble." : "Bon moment pour avancer tranquillement."];
+  if (r.score >= 45) return ["Journée moyenne", couple ? "Journée calme, restez simples." : "Reste sur ta routine, sans prendre de risque."];
+  return ["Journée délicate", couple ? "Évitez les sujets qui fâchent et les grosses décisions." : "Prudence : évite les nouveaux engagements."];
+}
+
+function ring(score, c, size) {
+  const r = size === "s" ? 22 : 44, w = size === "s" ? 6 : 10, box = size === "s" ? 54 : 104;
+  const circ = 2 * Math.PI * r;
+  return `<div class="ring">
+    <svg width="${box}" height="${box}" viewBox="0 0 ${box} ${box}">
+      <circle cx="${box/2}" cy="${box/2}" r="${r}" stroke="rgba(255,255,255,0.12)" stroke-width="${w}" fill="none"/>
+      <circle cx="${box/2}" cy="${box/2}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"
+        stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - score / 100)}"/>
+    </svg>
+    <div class="val"><div><b>${score}</b>${size === "s" ? "" : "<span>/ 100</span>"}</div></div>
+  </div>`;
 }
 
 function tile(icon, title, level, sub) {
@@ -297,32 +366,26 @@ function tile(icon, title, level, sub) {
 }
 
 function rahuTile(r, now) {
-  let level = "orange", sub = `${hm(r.rahuStart)} – ${hm(r.rahuEnd)}`;
+  let level = "orange";
   const sameDay = now.toDateString() === r.day.toDateString();
   if (sameDay && now >= r.rahuStart && now < r.rahuEnd) level = "red";
   else if (sameDay && now >= r.rahuEnd) level = "green";
-  return tile("⏳", "Rahu kalam", level, sub);
+  return tile("⏳", "Rahu kalam", level, `${hm(r.rahuStart)} – ${hm(r.rahuEnd)}`);
 }
 
-function renderDay(offset) {
-  const now = new Date();
-  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-  const r = readDay(day, PROFILE);
-  const [title, text] = headline(r);
-  const c = r.chandra ? COLOR.red : r.score >= 60 ? COLOR.green : r.score >= 45 ? COLOR.orange : COLOR.red;
-  const circ = 2 * Math.PI * 44;
+function setHeader(day) {
   document.getElementById("date").textContent =
-    day.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-  document.getElementById("view").innerHTML = `
+    day ? day.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "Les 7 prochains jours";
+  document.getElementById("hello").textContent =
+    who === "couple" ? `${PROFILES.karthik.name} & ${PROFILES.mayou.name}` : "Bonjour " + PROFILES[who].name;
+}
+
+function renderPerson(day, now) {
+  const r = readDay(day, PROFILES[who], PLACE);
+  const [title, text] = headline(r, false);
+  return `
     <section class="hero">
-      <div class="ring">
-        <svg width="104" height="104" viewBox="0 0 104 104">
-          <circle cx="52" cy="52" r="44" stroke="rgba(255,255,255,0.12)" stroke-width="10" fill="none"/>
-          <circle cx="52" cy="52" r="44" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"
-            stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - r.score / 100)}"/>
-        </svg>
-        <div class="val"><div><b>${r.score}</b><span>/ 100</span></div></div>
-      </div>
+      ${ring(r.score, colorOf(r))}
       <div>
         <h2>${title}</h2>
         <p>${text}</p>
@@ -338,18 +401,59 @@ function renderDay(offset) {
       ${tile("🚀", "Nouveau projet", r.tiles.projet)}
       ${tile("✍️", "Contrat", r.tiles.contrat)}
       ${tile("❤️", "Couple", r.tiles.couple)}
+      ${tile("🏠", "Appart", r.tiles.appart, r.tiles.appart === "green" ? "Bon pour chercher" : null)}
       ${rahuTile(r, now)}
     </section>`;
 }
 
+function renderCouple(day, now) {
+  const r = readCouple(day, PROFILES.karthik, PROFILES.mayou, PLACE);
+  const [title, text] = headline(r, true);
+  const mini = (p, x) => `<div class="mini">${ring(x.score, colorOf(x), "s")}
+      <div><strong>${p.name}</strong><small>${x.chandra ? "Chandrashtamam" : x.score >= 60 ? "Bonne journée" : x.score >= 45 ? "Moyenne" : "Délicate"}</small></div></div>`;
+  return `
+    <section class="hero">
+      ${ring(r.score, colorOf(r))}
+      <div>
+        <h2>${title}</h2>
+        <p>${text}</p>
+        <div class="chips">
+          <span class="chip">🌙 ${RASI[r.a.moonRasi]}</span>
+          <span class="chip">✨ ${NAKS[r.a.nak]}</span>
+        </div>
+      </div>
+    </section>
+    <section class="duo">
+      ${mini(PROFILES.karthik, r.a)}
+      ${mini(PROFILES.mayou, r.b)}
+    </section>
+    <section class="grid">
+      ${tile("💞", "Entente", r.tiles.entente)}
+      ${tile("🍽️", "Sorties", r.tiles.sorties)}
+      ${tile("🏠", "Appart à deux", r.tiles.appart, r.tiles.appart === "green" ? "Bon pour chercher" : null)}
+      ${tile("🤝", "Décisions à deux", r.tiles.decisions)}
+      ${tile("🚀", "Projet commun", r.tiles.projet)}
+      ${rahuTile(r, now)}
+    </section>`;
+}
+
+function renderDay(offset) {
+  const now = new Date();
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+  setHeader(day);
+  document.getElementById("view").innerHTML = who === "couple" ? renderCouple(day, now) : renderPerson(day, now);
+}
+
 function renderWeek() {
   const now = new Date();
-  document.getElementById("date").textContent = "Les 7 prochains jours";
+  setHeader(null);
   let html = '<section class="week">';
   for (let i = 0; i < 7; i++) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    const r = readDay(day, PROFILE);
-    const c = r.chandra ? COLOR.red : r.score >= 60 ? COLOR.green : r.score >= 45 ? COLOR.orange : COLOR.red;
+    const r = who === "couple"
+      ? readCouple(day, PROFILES.karthik, PROFILES.mayou, PLACE)
+      : readDay(day, PROFILES[who], PLACE);
+    const c = colorOf(r);
     const label = i === 0 ? "Auj." : day.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" });
     html += `<div class="day">
       <span class="d">${label}</span>
@@ -361,16 +465,20 @@ function renderWeek() {
   document.getElementById("view").innerHTML = html + "</section>";
 }
 
-function show(tab) {
+function render() {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === String(tab)));
+  document.querySelectorAll(".who button").forEach(b => b.classList.toggle("on", b.dataset.who === who));
   if (tab === 7) renderWeek(); else renderDay(tab);
 }
 
-document.getElementById("hello").textContent = "Bonjour " + PROFILE.name;
-document.getElementById("avatar").textContent = PROFILE.name.charAt(0).toUpperCase();
-document.getElementById("ville").textContent = PROFILE.ville;
-document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => show(Number(b.dataset.tab))));
-show(0);
+document.getElementById("ville").textContent = PLACE.ville;
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { tab = Number(b.dataset.tab); render(); }));
+document.querySelectorAll(".who button").forEach(b => b.addEventListener("click", () => {
+  who = b.dataset.who;
+  try { localStorage.setItem("jathagam-who", who); } catch (e) {}
+  render();
+}));
+render();
 </script>
 </body>
 </html>
