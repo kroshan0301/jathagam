@@ -37,22 +37,29 @@
     margin: 0 auto;
     padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 96px);
   }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-  .hello { min-width: 0; }
+  header { margin-bottom: 18px; }
   .hello small { display: block; color: var(--muted); font-size: 14px; margin-bottom: 2px; text-transform: capitalize; }
-  .hello h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .who { display: flex; gap: 8px; flex-shrink: 0; }
-  .who button {
-    width: 42px; height: 42px; border-radius: 50%;
-    border: 2px solid transparent; cursor: pointer;
-    display: grid; place-items: center;
-    font: inherit; font-weight: 700; font-size: 17px; color: #fff;
-    opacity: 0.45; transition: opacity .2s, transform .2s;
+  .hello h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .who {
+    display: flex; gap: 14px; margin: 16px -18px 0; padding: 4px 18px 6px;
+    overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
-  .who button.on { opacity: 1; border-color: #fff; transform: scale(1.06); }
-  .who .k { background: linear-gradient(135deg, #f7b733, #fc4a1a); }
-  .who .m { background: linear-gradient(135deg, #ff7eb3, #8e44ad); }
-  .who .c { background: linear-gradient(135deg, #ff5a6e, #f5a623); font-size: 18px; }
+  .who::-webkit-scrollbar { display: none; }
+  .who button {
+    flex-shrink: 0; scroll-snap-align: start;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    border: 0; background: none; cursor: pointer; font: inherit; color: var(--muted);
+    font-size: 12px; font-weight: 600;
+  }
+  .who .av {
+    width: 50px; height: 50px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 19px; color: #fff;
+    border: 2px solid transparent; opacity: 0.5; transition: opacity .2s, transform .2s;
+  }
+  .who button.on { color: #fff; }
+  .who button.on .av { opacity: 1; border-color: #fff; transform: scale(1.06); }
   .hero {
     display: flex; align-items: center; gap: 18px;
     padding: 20px; border-radius: 24px;
@@ -81,7 +88,9 @@
   .mini small { color: var(--muted); font-size: 11px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .tile {
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; cursor: pointer;
+    font: inherit; color: inherit; text-align: left; width: 100%;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s;
     padding: 16px; border-radius: 22px; min-height: 132px;
     display: flex; flex-direction: column; justify-content: space-between;
     border: 1px solid var(--line);
@@ -91,6 +100,8 @@
   .tile.green  { background: linear-gradient(145deg, rgba(46,204,143,0.35), rgba(46,204,143,0.08)); }
   .tile.orange { background: linear-gradient(145deg, rgba(245,166,35,0.35), rgba(245,166,35,0.08)); }
   .tile.red    { background: linear-gradient(145deg, rgba(255,90,110,0.38), rgba(255,90,110,0.08)); }
+  .tile:active { transform: scale(0.97); }
+  .tile .more { position: absolute; top: 14px; right: 14px; font-size: 13px; opacity: 0.55; }
   .icon {
     width: 46px; height: 46px; border-radius: 15px;
     display: grid; place-items: center; font-size: 24px;
@@ -128,6 +139,43 @@
     padding: 10px 16px; border-radius: 999px; cursor: pointer;
   }
   nav button.on { background: #fff; color: var(--bg1); }
+  .shade {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .sheet {
+    position: fixed; left: 50%; bottom: 0; z-index: 11;
+    width: 100%; max-width: 460px;
+    transform: translate(-50%, 105%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    background: #241a4d; border: 1px solid var(--line); border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    padding: 10px 22px calc(env(safe-area-inset-bottom) + 22px);
+    max-height: 85vh; overflow-y: auto;
+    visibility: hidden;
+  }
+  .open .shade { opacity: 1; pointer-events: auto; }
+  .open .sheet { transform: translate(-50%, 0); visibility: visible; }
+  .grab { width: 40px; height: 5px; border-radius: 9px; background: rgba(255,255,255,0.25); margin: 0 auto 16px; }
+  .sheet .top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .sheet .top h3 { font-size: 20px; }
+  .sheet .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 4px; }
+  .sheet .badge.green { color: var(--green); }
+  .sheet .badge.orange { color: var(--orange); }
+  .sheet .badge.red { color: var(--red); }
+  .sheet ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .sheet li {
+    padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.06);
+    font-size: 14px; line-height: 1.45;
+  }
+  .sheet .tip {
+    padding: 14px; border-radius: 16px; font-size: 14px; line-height: 1.45;
+    background: rgba(255,255,255,0.1); margin-bottom: 18px;
+  }
+  .sheet .close {
+    width: 100%; border: 0; border-radius: 16px; padding: 15px;
+    font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: #fff; color: var(--bg1);
+  }
 </style>
 </head>
 <body>
@@ -137,11 +185,7 @@
       <small id="date"></small>
       <h1 id="hello"></h1>
     </div>
-    <div class="who">
-      <button class="k" data-who="karthik" aria-label="Karthik">K</button>
-      <button class="m" data-who="mayou" aria-label="Mayou">M</button>
-      <button class="c" data-who="couple" aria-label="Couple">❤️</button>
-    </div>
+    <div class="who" id="who"></div>
   </header>
   <main id="view"></main>
   <p class="note">Calcul automatique · <span id="ville"></span><br>Lecture traditionnelle tamoule, à titre indicatif.</p>
@@ -153,6 +197,11 @@
   <button data-tab="7">Semaine</button>
 </nav>
 
+<div id="layer">
+  <div class="shade" id="shade"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
 <script>
 /* ============================================================
    PROFILS — à modifier ici
@@ -162,9 +211,21 @@
    nakshatra : 0 Ashwini ... 6 Punarpoosam ... 18 Moolam ... 26 Revathi (voir NAKS)
    ============================================================ */
 const PROFILES = {
-  karthik: { name: "Karthik", rasi: 8, nakshatra: 18 }, // Dhanusu, Moolam
-  mayou:   { name: "Mayou",   rasi: 2, nakshatra: 6 }   // Mithunam, Punarpoosam (Vakya)
+  karthik: { name: "Karthik", label: "Moi",   rasi: 8,  nakshatra: 18, me: true,
+             color: "linear-gradient(135deg, #f7b733, #fc4a1a)" },   // Dhanusu, Moolam
+  mayou:   { name: "Mayou",   label: "Mayou", rasi: 2,  nakshatra: 6,
+             color: "linear-gradient(135deg, #ff7eb3, #8e44ad)" },   // Mithunam, Punarpoosam (Vakya)
+  thana:   { name: "Thanaletcumi", label: "Thana", rasi: 11, nakshatra: 26,
+             color: "linear-gradient(135deg, #43cea2, #185a9d)" },   // Meenam, Revathi
+  ela:     { name: "Elavarasee", label: "Ela", rasi: 1, nakshatra: 4,
+             color: "linear-gradient(135deg, #f093fb, #f5576c)" },   // Rishabam, Mirugasirisham
+  amma:    { name: "Amma", label: "Amma", rasi: 1, nakshatra: 2,
+             color: "linear-gradient(135deg, #f6d365, #fda085)" },   // Rishabam, Karthigai
+  appa:    { name: "Appa", label: "Appa", rasi: 11, nakshatra: 25,
+             color: "linear-gradient(135deg, #4facfe, #2b5876)" }    // Meenam, Uthirattathi
 };
+// La page Couple réunit ces deux profils
+const COUPLE = ["karthik", "mayou"];
 const PLACE = { ville: "Dammarie-lès-Lys", lat: 48.517, lon: 2.633 };
 
 // ---------- CALC START ----------
@@ -283,6 +344,7 @@ function readDay(day, p, place) {
 
   return {
     day, score, chandra, house, moonRasi, nak, tithi, krishna, tara, taraGood, taraBad,
+    houseGood, houseBad, badTithi, rikta, tithiInPaksha: t,
     rahuStart, rahuEnd, sunrise: sun.rise, sunset: sun.set,
     tiles: {
       travail: lvl(houseGood || (!houseBad && taraGood), houseBad && taraBad),
@@ -330,19 +392,177 @@ const LABEL = { green: "Favorable", orange: "Moyen", red: "À éviter" };
 const COLOR = { green: "#2ecc8f", orange: "#f5a623", red: "#ff5a6e" };
 const colorOf = r => r.chandra ? COLOR.red : r.score >= 60 ? COLOR.green : r.score >= 45 ? COLOR.orange : COLOR.red;
 
+const KEYS = [...Object.keys(PROFILES), "couple"];
 let who = "karthik";
 let tab = 0;
 try { who = localStorage.getItem("jathagam-who") || "karthik"; } catch (e) {}
-if (!["karthik", "mayou", "couple"].includes(who)) who = "karthik";
+if (!KEYS.includes(who)) who = "karthik";
+
+/* ---------- Explications (le détail derrière chaque tuile) ---------- */
+const HOUSE_TXT = {
+  1: "énergie et confiance",
+  2: "argent et famille, mais attention aux dépenses",
+  3: "courage, échanges et petits déplacements",
+  4: "moral et confort fragiles, fatigue possible",
+  5: "beaucoup d'idées, mais l'esprit se disperse",
+  6: "victoire sur les obstacles et les concurrents",
+  7: "relations et partenaires favorisés",
+  8: "chandrashtamam, journée sensible",
+  9: "chance moyenne, retards possibles",
+  10: "réussite et reconnaissance au travail",
+  11: "gains et bonnes nouvelles",
+  12: "dépenses et fatigue"
+};
+const TARA_TXT = {
+  janma: "Janma, l'étoile de naissance : journée à vivre calmement",
+  sampat: "Sampat, le tara de la richesse",
+  vipat: "Vipat, le tara des obstacles",
+  kshema: "Kshema, le tara du bien-être",
+  pratyak: "Pratyak, le tara des contretemps",
+  sadhana: "Sadhana, le tara de la réussite",
+  naidhana: "Naidhana, le tara le plus délicat",
+  mitra: "Mitra, le tara amical",
+  paramamitra: "Parama mitra, le tara très amical"
+};
+const TITHI = ["Prathamai","Dvitiyai","Tritiyai","Chathurthi","Panchami","Shashti","Saptami","Ashtami","Navami","Dasami","Ekadasi","Dvadasi","Thrayodasi","Chathurdasi"];
+const tithiName = r => r.tithi === 15 ? "Pournami (pleine lune)" : r.tithi === 30 ? "Amavasai (nouvelle lune)"
+  : `${r.krishna ? "Krishna" : "Shukla"} ${TITHI[r.tithiInPaksha - 1]}`;
+
+const ord = n => n === 1 ? "1er" : n + "e";
+const moonLine = (r, p) => r.chandra
+  ? `La Lune passe dans le 8e rasi depuis ${RASI[p.rasi]} : c'est le chandrashtamam, tout est plus fragile aujourd'hui.`
+  : `La Lune est en ${RASI[r.moonRasi]}, le ${ord(r.house)} rasi depuis ${RASI[p.rasi]} : ${HOUSE_TXT[r.house]}.`;
+const taraLine = r => `Le nakshatram du jour, ${NAKS[r.nak]}, donne ${TARA_TXT[r.tara]}.`;
+const tithiLine = r => r.badTithi
+  ? `Le tithi est ${tithiName(r)}, que la tradition évite pour commencer quelque chose.`
+  : `Le tithi est ${tithiName(r)} : rien de bloquant de ce côté.`;
+const pakshaLine = r => r.krishna
+  ? "La Lune décroît (Krishna paksha) : mieux vaut finir ce qui est en cours que lancer du neuf."
+  : "La Lune croît (Shukla paksha) : bonne dynamique pour démarrer.";
+
+const TIPS = {
+  travail: { green: "Bon moment pour avancer sur les tâches importantes et les ventes.",
+             orange: "Reste sur la routine, sans forcer.",
+             red: "Fais le minimum nécessaire et garde ton calme avec les clients." },
+  chance:  { green: "Si tu tentes ta chance, c'est plutôt le bon jour, en dehors du rahu kalam.",
+             orange: "Chance moyenne : petit jeu seulement, pour le plaisir.",
+             red: "Pas de jeu aujourd'hui, garde ta mise pour un meilleur jour." },
+  projet:  { green: "Bon jour pour lancer un projet, idéalement en dehors du rahu kalam.",
+             orange: "Prépare plutôt que de lancer : le vrai départ, un autre jour.",
+             red: "Ne lance rien de nouveau aujourd'hui." },
+  contrat: { green: "Bon jour pour signer, en dehors du rahu kalam.",
+             orange: "Si c'est possible, attends un jour plus favorable pour signer.",
+             red: "Évite de signer quoi que ce soit aujourd'hui." },
+  couple:  { green: "Bonne journée pour passer du temps ensemble.",
+             orange: "Journée simple : un moment calme à deux suffit.",
+             red: "Évite les sujets sensibles, privilégie la patience." },
+  appart:  { green: "Bon jour pour chercher, appeler les agences et visiter.",
+             orange: "Tu peux regarder les annonces, mais garde les visites importantes pour un meilleur jour.",
+             red: "Repose-toi côté recherche aujourd'hui." }
+};
+
+function personDetail(key, r, p) {
+  const m = moonLine(r, p), t = taraLine(r);
+  const P = {
+    travail: [m, t, `Le rahu kalam tombe entre ${hm(r.rahuStart)} et ${hm(r.rahuEnd)} : évite d'y commencer une tâche importante.`],
+    chance:  [m, t, "Les meilleures positions pour la chance sont la Lune en 3e, 6e ou 11e."],
+    projet:  [t, tithiLine(r), pakshaLine(r)],
+    contrat: [t, tithiLine(r), m],
+    couple:  [m, t, "Les positions qui favorisent le couple sont la Lune en 5e, 7e ou 11e."],
+    appart:  [m, t, "Pour chercher ou visiter, le tithi ne compte pas : il ne joue que pour signer."]
+  };
+  return P[key];
+}
+
+function shortState(x, key) {
+  return x.chandra ? "chandrashtamam" : LABEL[x.tiles[key]].toLowerCase();
+}
+
+function coupleDetail(key, r) {
+  const [p1, p2] = COUPLE.map(k => PROFILES[k]);
+  const map = { entente: "couple", sorties: "chance", decisions: "contrat", appart: "appart", projet: "projet" };
+  const k = map[key];
+  const rule = {
+    entente: "Il faut que vous soyez bien tous les deux pour que l'entente soit au vert.",
+    sorties: "Les sorties suivent votre chance du jour à tous les deux.",
+    decisions: "Une décision à deux demande que vous soyez favorables tous les deux.",
+    appart: "Pour chercher à deux, les deux journées doivent être bonnes.",
+    projet: "Un projet commun se lance quand vous êtes favorables tous les deux."
+  }[key];
+  return [
+    `Pour ${p1.name} : ${shortState(r.a, k)} (Lune en ${ord(r.a.house)} depuis ${RASI[p1.rasi]}, ${r.a.tara}).`,
+    `Pour ${p2.name} : ${shortState(r.b, k)} (Lune en ${ord(r.b.house)} depuis ${RASI[p2.rasi]}, ${r.b.tara}).`,
+    rule
+  ];
+}
+
+const COUPLE_TIP = { entente: "couple", sorties: "couple", decisions: "contrat", appart: "appart", projet: "projet" };
+
+let current = null; // ce qui est affiché, pour ouvrir le détail des tuiles
+
+function openSheet(key) {
+  if (!current) return;
+  const { r, couple } = current;
+  let icon, title, level, points, tip;
+  if (key === "rahu") {
+    icon = "⏳"; title = "Rahu kalam"; level = "orange";
+    points = [
+      `Aujourd'hui, de ${hm(r.rahuStart)} à ${hm(r.rahuEnd)}.`,
+      "C'est un huitième de la journée, entre le lever et le coucher du soleil, qui change selon le jour de la semaine.",
+      "La tradition évite d'y commencer quelque chose d'important : une signature, un achat, un départ."
+    ];
+    tip = "Pendant ce créneau, continue ce qui est en cours, mais ne démarre rien de nouveau.";
+  } else {
+    const t = TILES.find(x => x.key === key && x.couple === couple);
+    icon = t.icon; title = t.title; level = r.tiles[key];
+    if (couple) {
+      points = coupleDetail(key, r);
+      tip = TIPS[COUPLE_TIP[key]][level];
+    } else {
+      points = personDetail(key, r, PROFILES[who]);
+      tip = TIPS[key][level];
+    }
+  }
+  document.getElementById("sheet").innerHTML = `
+    <div class="grab"></div>
+    <div class="top">
+      <div class="icon">${icon}</div>
+      <div><h3>${title}</h3>
+        ${key === "rahu" ? "" : `<div class="badge ${level}"><span class="dot"></span>${LABEL[level]}</div>`}
+      </div>
+    </div>
+    <ul>${points.map(x => `<li>${x}</li>`).join("")}</ul>
+    <div class="tip">💡 ${tip}</div>
+    <button class="close" id="close">Fermer</button>`;
+  document.getElementById("close").onclick = closeSheet;
+  document.getElementById("layer").classList.add("open");
+}
+function closeSheet() { document.getElementById("layer").classList.remove("open"); }
+document.getElementById("shade").onclick = closeSheet;
+
+/* ---------- Écrans ---------- */
+const TILES = [
+  { key: "travail", icon: "💼", title: "Travail", couple: false },
+  { key: "chance", icon: "🍀", title: "Chance", couple: false },
+  { key: "projet", icon: "🚀", title: "Nouveau projet", couple: false },
+  { key: "contrat", icon: "✍️", title: "Contrat", couple: false },
+  { key: "couple", icon: "❤️", title: "Couple", couple: false },
+  { key: "appart", icon: "🏠", title: "Appart", couple: false },
+  { key: "entente", icon: "💞", title: "Entente", couple: true },
+  { key: "sorties", icon: "🍽️", title: "Sorties", couple: true },
+  { key: "appart", icon: "🏠", title: "Appart à deux", couple: true },
+  { key: "decisions", icon: "🤝", title: "Décisions à deux", couple: true },
+  { key: "projet", icon: "🚀", title: "Projet commun", couple: true }
+];
 
 function headline(r, couple) {
   if (r.chandra) return couple
     ? ["Journée sensible", "Chandrashtamam pour l'un de vous : patience et douceur à deux."]
-    : ["Chandrashtamam", "Journée sensible : reste calme, pas de grosse décision."];
-  if (r.score >= 75) return ["Très bonne journée", couple ? "Belle énergie à deux, profitez-en !" : "Les astres sont avec toi, fonce !"];
+    : ["Chandrashtamam", "Journée sensible : calme, pas de grosse décision."];
+  if (r.score >= 75) return ["Très bonne journée", couple ? "Belle énergie à deux, profitez-en !" : "Les astres sont de ton côté, fonce !"];
   if (r.score >= 60) return ["Journée plutôt bonne", couple ? "Bon moment pour avancer ensemble." : "Bon moment pour avancer tranquillement."];
-  if (r.score >= 45) return ["Journée moyenne", couple ? "Journée calme, restez simples." : "Reste sur ta routine, sans prendre de risque."];
-  return ["Journée délicate", couple ? "Évitez les sujets qui fâchent et les grosses décisions." : "Prudence : évite les nouveaux engagements."];
+  if (r.score >= 45) return ["Journée moyenne", couple ? "Journée calme, restez simples." : "Routine, sans prendre de risque."];
+  return ["Journée délicate", couple ? "Évitez les sujets qui fâchent et les grosses décisions." : "Prudence : pas de nouvel engagement."];
 }
 
 function ring(score, c, size) {
@@ -358,11 +578,12 @@ function ring(score, c, size) {
   </div>`;
 }
 
-function tile(icon, title, level, sub) {
-  return `<div class="tile ${level}">
+function tile(key, icon, title, level, sub) {
+  return `<button class="tile ${level}" data-key="${key}">
+    <span class="more">ⓘ</span>
     <div class="icon">${icon}</div>
     <div><h3>${title}</h3><div class="tag"><span class="dot"></span>${sub || LABEL[level]}</div></div>
-  </div>`;
+  </button>`;
 }
 
 function rahuTile(r, now) {
@@ -370,19 +591,42 @@ function rahuTile(r, now) {
   const sameDay = now.toDateString() === r.day.toDateString();
   if (sameDay && now >= r.rahuStart && now < r.rahuEnd) level = "red";
   else if (sameDay && now >= r.rahuEnd) level = "green";
-  return tile("⏳", "Rahu kalam", level, `${hm(r.rahuStart)} – ${hm(r.rahuEnd)}`);
+  return tile("rahu", "⏳", "Rahu kalam", level, `${hm(r.rahuStart)} – ${hm(r.rahuEnd)}`);
+}
+
+function renderWho() {
+  const items = Object.entries(PROFILES).map(([k, p]) =>
+    `<button data-who="${k}" class="${who === k ? "on" : ""}">
+       <span class="av" style="background:${p.color}">${p.name.charAt(0)}</span>${p.label}
+     </button>`).join("");
+  document.getElementById("who").innerHTML = items +
+    `<button data-who="couple" class="${who === "couple" ? "on" : ""}">
+       <span class="av" style="background:linear-gradient(135deg, #ff5a6e, #f5a623)">❤️</span>Couple
+     </button>`;
+  document.querySelectorAll("#who button").forEach(b => b.onclick = () => {
+    who = b.dataset.who;
+    try { localStorage.setItem("jathagam-who", who); } catch (e) {}
+    render();
+  });
+  const on = document.querySelector("#who button.on");
+  if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
 function setHeader(day) {
   document.getElementById("date").textContent =
     day ? day.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "Les 7 prochains jours";
+  const p = PROFILES[who];
   document.getElementById("hello").textContent =
-    who === "couple" ? `${PROFILES.karthik.name} & ${PROFILES.mayou.name}` : "Bonjour " + PROFILES[who].name;
+    who === "couple" ? COUPLE.map(k => PROFILES[k].name).join(" & ")
+    : p.me ? "Bonjour " + p.name : p.name;
 }
 
 function renderPerson(day, now) {
   const r = readDay(day, PROFILES[who], PLACE);
+  current = { r, couple: false };
   const [title, text] = headline(r, false);
+  const tiles = TILES.filter(t => !t.couple).map(t =>
+    tile(t.key, t.icon, t.title, r.tiles[t.key], t.key === "appart" && r.tiles.appart === "green" ? "Bon pour chercher" : null)).join("");
   return `
     <section class="hero">
       ${ring(r.score, colorOf(r))}
@@ -395,22 +639,18 @@ function renderPerson(day, now) {
         </div>
       </div>
     </section>
-    <section class="grid">
-      ${tile("💼", "Travail", r.tiles.travail)}
-      ${tile("🍀", "Chance", r.tiles.chance)}
-      ${tile("🚀", "Nouveau projet", r.tiles.projet)}
-      ${tile("✍️", "Contrat", r.tiles.contrat)}
-      ${tile("❤️", "Couple", r.tiles.couple)}
-      ${tile("🏠", "Appart", r.tiles.appart, r.tiles.appart === "green" ? "Bon pour chercher" : null)}
-      ${rahuTile(r, now)}
-    </section>`;
+    <section class="grid">${tiles}${rahuTile(r, now)}</section>`;
 }
 
 function renderCouple(day, now) {
-  const r = readCouple(day, PROFILES.karthik, PROFILES.mayou, PLACE);
+  const [p1, p2] = COUPLE.map(k => PROFILES[k]);
+  const r = readCouple(day, p1, p2, PLACE);
+  current = { r, couple: true };
   const [title, text] = headline(r, true);
   const mini = (p, x) => `<div class="mini">${ring(x.score, colorOf(x), "s")}
       <div><strong>${p.name}</strong><small>${x.chandra ? "Chandrashtamam" : x.score >= 60 ? "Bonne journée" : x.score >= 45 ? "Moyenne" : "Délicate"}</small></div></div>`;
+  const tiles = TILES.filter(t => t.couple).map(t =>
+    tile(t.key, t.icon, t.title, r.tiles[t.key], t.key === "appart" && r.tiles.appart === "green" ? "Bon pour chercher" : null)).join("");
   return `
     <section class="hero">
       ${ring(r.score, colorOf(r))}
@@ -423,18 +663,8 @@ function renderCouple(day, now) {
         </div>
       </div>
     </section>
-    <section class="duo">
-      ${mini(PROFILES.karthik, r.a)}
-      ${mini(PROFILES.mayou, r.b)}
-    </section>
-    <section class="grid">
-      ${tile("💞", "Entente", r.tiles.entente)}
-      ${tile("🍽️", "Sorties", r.tiles.sorties)}
-      ${tile("🏠", "Appart à deux", r.tiles.appart, r.tiles.appart === "green" ? "Bon pour chercher" : null)}
-      ${tile("🤝", "Décisions à deux", r.tiles.decisions)}
-      ${tile("🚀", "Projet commun", r.tiles.projet)}
-      ${rahuTile(r, now)}
-    </section>`;
+    <section class="duo">${mini(p1, r.a)}${mini(p2, r.b)}</section>
+    <section class="grid">${tiles}${rahuTile(r, now)}</section>`;
 }
 
 function renderDay(offset) {
@@ -442,16 +672,18 @@ function renderDay(offset) {
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
   setHeader(day);
   document.getElementById("view").innerHTML = who === "couple" ? renderCouple(day, now) : renderPerson(day, now);
+  document.querySelectorAll(".tile").forEach(b => b.onclick = () => openSheet(b.dataset.key));
 }
 
 function renderWeek() {
   const now = new Date();
   setHeader(null);
+  current = null;
   let html = '<section class="week">';
   for (let i = 0; i < 7; i++) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
     const r = who === "couple"
-      ? readCouple(day, PROFILES.karthik, PROFILES.mayou, PLACE)
+      ? readCouple(day, PROFILES[COUPLE[0]], PROFILES[COUPLE[1]], PLACE)
       : readDay(day, PROFILES[who], PLACE);
     const c = colorOf(r);
     const label = i === 0 ? "Auj." : day.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" });
@@ -466,18 +698,14 @@ function renderWeek() {
 }
 
 function render() {
+  closeSheet();
+  renderWho();
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === String(tab)));
-  document.querySelectorAll(".who button").forEach(b => b.classList.toggle("on", b.dataset.who === who));
   if (tab === 7) renderWeek(); else renderDay(tab);
 }
 
 document.getElementById("ville").textContent = PLACE.ville;
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { tab = Number(b.dataset.tab); render(); }));
-document.querySelectorAll(".who button").forEach(b => b.addEventListener("click", () => {
-  who = b.dataset.who;
-  try { localStorage.setItem("jathagam-who", who); } catch (e) {}
-  render();
-}));
 render();
 </script>
 </body>
