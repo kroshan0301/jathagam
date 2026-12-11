@@ -199,7 +199,7 @@
 
 <script>
 // Numéro de version : à augmenter à chaque mise à jour, l'appli se recharge alors toute seule
-const VERSION = "5";
+const VERSION = "6";
 
 /* ============================================================
    PROFILS — à modifier ici
@@ -360,11 +360,16 @@ function readDay(day, p, place) {
   // Abhijit muhurtam : autour du midi solaire (sauf le mercredi), sinon premier créneau libre
   const noon = new Date((sun.rise.getTime() + sun.set.getTime()) / 2);
   const abhijit = { start: new Date(noon.getTime() - seg / 6), end: new Date(noon.getTime() + seg / 6) };
-  const noonSeg = Math.floor((noon - sun.rise) / seg) + 1;
+  // L'Abhijit ne doit toucher aucun créneau à éviter (rahu, yamagandam, gulika)
+  const overlaps = (a, b) => a.start < b.end && b.start < a.end;
+  const abhijitOk = wd !== 3 && bad.every(n => !overlaps(abhijit, slot(n)));
   let best;
-  if (wd !== 3 && !bad.includes(noonSeg)) best = { ...abhijit, name: "Abhijit muhurtam" };
+  if (abhijitOk) best = { ...abhijit, name: "Abhijit muhurtam" };
   else {
-    const free = [1,2,3,4,5,6,7,8].filter(n => !bad.includes(n));
+    // Sinon : le créneau libre le plus proche du midi solaire
+    const noonPos = (noon - sun.rise) / seg + 0.5;
+    const free = [1,2,3,4,5,6,7,8].filter(n => !bad.includes(n))
+      .sort((x, y) => Math.abs(x - noonPos) - Math.abs(y - noonPos));
     best = { ...slot(free[0]), name: "créneau libre" };
   }
 
