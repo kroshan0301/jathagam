@@ -114,6 +114,22 @@
   .red .dot { background: var(--red); }
   .grid > .tile:last-child:nth-child(odd) { grid-column: span 2; min-height: 92px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
   .grid > .tile:last-child:nth-child(odd) h3 { margin-top: 0; }
+  .card { margin-top: 12px; padding: 16px 18px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
+  .card h4 { font-size: 16px; margin-bottom: 10px; }
+  .card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .card li { font-size: 14px; line-height: 1.4; padding-left: 18px; position: relative; }
+  .card li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 7px; height: 7px; border-radius: 50%; }
+  .card.good { background: linear-gradient(150deg, #e6f7ee, #ffffffcc); }
+  .card.good li::before { background: var(--green); }
+  .card.bad { background: linear-gradient(150deg, #fff0e6, #ffffffcc); }
+  .card.bad li::before { background: var(--orange); }
+  .chance .ch-top { display: flex; justify-content: space-between; align-items: center; }
+  .chance .ch-top h4 { margin: 0; }
+  .chance p { font-size: 14px; margin: 8px 0 12px; color: #5a4234; }
+  .nums { display: flex; gap: 8px; margin-bottom: 10px; }
+  .nums span { flex: 1; text-align: center; padding: 10px 0; border-radius: 14px; font-size: 18px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--sun), var(--rose)); box-shadow: 0 4px 10px rgba(255,110,90,0.25); }
+  .chance small { color: var(--muted); font-size: 12px; }
   .tip {
     display: flex; gap: 12px; margin-top: 14px; padding: 16px; border-radius: 24px;
     background: linear-gradient(135deg, #fff7e6, #ffeef0); border: 1px solid var(--line);
@@ -199,7 +215,7 @@
 
 <script>
 // Numéro de version : à augmenter à chaque mise à jour, l'appli se recharge alors toute seule
-const VERSION = "6";
+const VERSION = "7";
 
 /* ============================================================
    PROFILS — à modifier ici
@@ -209,12 +225,12 @@ const VERSION = "6";
    nakshatra : 0 Ashwini ... 6 Punarpoosam ... 18 Moolam ... 26 Revathi (voir NAKS)
    ============================================================ */
 const PROFILES = {
-  karthik: { name: "Karthik",      label: "Moi",   rasi: 8,  nakshatra: 18, born: "9h18",  f: false, me: true, appart: true },
-  amma:    { name: "Amma",         label: "Amma",  rasi: 1,  nakshatra: 2,  born: "16h24", f: true },
-  appa:    { name: "Appa",         label: "Appa",  rasi: 11, nakshatra: 25, born: "17h50", f: false },
-  thana:   { name: "Thanaletcumi", label: "Thana", rasi: 11, nakshatra: 26, born: "6h47",  f: true },
-  ela:     { name: "Elavarasee",   label: "Ela",   rasi: 1,  nakshatra: 4,  born: "23h18", f: true },
-  mayou:   { name: "Mayou",        label: "Mayou", rasi: 2,  nakshatra: 6,  born: "14h15", f: true, appart: true }
+  karthik: { name: "Karthik",      label: "Moi",   rasi: 8,  nakshatra: 18, born: "9h18", num: [3, 3],  f: false, me: true, appart: true },
+  amma:    { name: "Amma",         label: "Amma",  rasi: 1,  nakshatra: 2,  born: "16h24", num: [8, 7], f: true },
+  appa:    { name: "Appa",         label: "Appa",  rasi: 11, nakshatra: 25, born: "17h50", num: [4, 1], f: false },
+  thana:   { name: "Thanaletcumi", label: "Thana", rasi: 11, nakshatra: 26, born: "6h47", num: [7, 4],  f: true },
+  ela:     { name: "Elavarasee",   label: "Ela",   rasi: 1,  nakshatra: 4,  born: "23h18", num: [8, 4], f: true },
+  mayou:   { name: "Mayou",        label: "Mayou", rasi: 2,  nakshatra: 6,  born: "14h15", num: [1, 5], f: true, appart: true }
 };
 // Les espaces en haut de l'appli
 const SPACES = {
@@ -615,17 +631,115 @@ function renderHeader(day) {
   born.textContent = `👶 ${p.f ? "Née" : "Né"} à ${p.born}`;
 }
 
+/* ---------- Bon pour / À éviter ---------- */
+const HOUSE_DO = {
+  1: "Prendre soin de toi et prendre des initiatives",
+  2: "Gérer l'argent, encaisser, voir la famille",
+  3: "Démarches, appels importants, petits trajets",
+  5: "Idées nouvelles, créativité, moments de plaisir",
+  6: "Régler un problème, une dette ou un litige, faire du sport",
+  7: "Rendez-vous, négocier, moments à deux",
+  9: "Apprendre, aller au temple, demander conseil",
+  10: "Avancer au travail, administratif, se faire remarquer",
+  11: "Ventes, gains, voir les amis et le réseau"
+};
+const HOUSE_AVOID = {
+  2: "Dépenses non prévues",
+  4: "En faire trop : garde de l'énergie, repose-toi",
+  5: "Paris risqués et décisions sur un coup de tête",
+  8: "Décisions importantes et disputes",
+  9: "Être pressé : les choses peuvent prendre du retard",
+  12: "Grosses dépenses et fatigue : ménage-toi"
+};
+
+function nextStartDay(day, p) {
+  for (let i = 1; i <= 21; i++) {
+    const d = new Date(day.getFullYear(), day.getMonth(), day.getDate() + i);
+    if (readDay(d, p, PLACE).startOk) return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  }
+  return null;
+}
+
+function goodFor(r, p, day) {
+  const g = [];
+  if (r.chandra) {
+    g.push("Les tâches habituelles, sans pression");
+    g.push("Te reposer et rester au calme");
+    return g;
+  }
+  if (HOUSE_DO[r.house]) g.push(HOUSE_DO[r.house]);
+  if (r.startOk) g.push("Signer un papier ou lancer un nouveau projet");
+  if (p.appart && r.tiles.appart === "green") g.push("Chercher un appart, appeler les agences, visiter");
+  if (r.taraGood) g.push("Prendre une décision qui compte");
+  if (r.tiles.travail === "green" && g.length < 4) g.push("Les ventes et le contact avec les clients");
+  if (!g.length) g.push("La routine, à ton rythme");
+  g.push(`Tes rendez-vous importants vers ${hm(r.best.start)} – ${hm(r.best.end)}`);
+  return g.slice(0, 5);
+}
+
+function avoidFor(r, p, day) {
+  const a = [];
+  if (r.chandra) a.push("Signatures, gros achats et décisions importantes", "Les disputes : reste zen");
+  else {
+    if (HOUSE_AVOID[r.house]) a.push(HOUSE_AVOID[r.house]);
+    if (r.taraBad) a.push("Prendre des risques ou faire un gros achat");
+    if (!r.startOk) {
+      const n = nextStartDay(day, p);
+      a.push("Signer ou lancer un projet" + (n ? ` (plutôt ${n})` : ""));
+    }
+  }
+  a.push(`Commencer quelque chose entre ${hm(r.rahuStart)} et ${hm(r.rahuEnd)} (rahu kalam)`);
+  return a;
+}
+
+/* ---------- Chiffres de chance (numérologie traditionnelle) ---------- */
+// Chiffre de chaque planète : Soleil 1, Lune 2, Guru 3, Rahu 4, Budhan 5, Sukran 6, Ketu 7, Sani 8, Sevvai 9
+const RASI_LORD_NUM = [9, 6, 5, 2, 1, 5, 6, 9, 3, 8, 8, 3];
+const NAK_LORD_NUM = [7, 6, 1, 2, 9, 4, 3, 8, 5]; // cycle à partir d'Ashwini
+const DAY_NUM = [1, 2, 9, 5, 3, 6, 8]; // dim … sam
+function luckyNumbers(p, r, day) {
+  const base = [p.num[0], p.num[1], DAY_NUM[day.getDay()], NAK_LORD_NUM[r.nak % 9],
+                RASI_LORD_NUM[p.rasi], NAK_LORD_NUM[p.nakshatra % 9]];
+  const out = [];
+  base.forEach(n => { if (!out.includes(n)) out.push(n); });
+  for (let i = 0; out.length < 5 && i < base.length; i++) {
+    const n = base[i] + 9;
+    if (!out.includes(n)) out.push(n);
+  }
+  return out.slice(0, 5);
+}
+
+const CHANCE_TXT = {
+  green: "Bonne chance aujourd'hui : si tu tentes, c'est le bon jour.",
+  orange: "Chance moyenne : un petit jeu, juste pour le plaisir.",
+  red: "Chance faible : mieux vaut garder la mise pour un autre jour."
+};
+
+function listCard(cls, icon, title, items) {
+  return `<section class="card ${cls}"><h4>${icon} ${title}</h4>
+    <ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></section>`;
+}
+
+function chanceCard(level, nums, best, label) {
+  return `<section class="card chance ${level}">
+    <div class="ch-top"><h4>🍀 ${label || "Chance"}</h4><span class="badge ${level}"><span class="dot"></span>${LABEL[level]}</span></div>
+    <p>${CHANCE_TXT[level]}</p>
+    <div class="nums">${nums.map(n => `<span>${n}</span>`).join("")}</div>
+    <small>Meilleur moment pour tenter : ${hm(best.start)} – ${hm(best.end)}</small>
+  </section>`;
+}
+
 function renderPerson(day) {
   const p = PROFILES[who];
   const r = readDay(day, p, PLACE);
   current = { r, couple: false, p };
   const [title, text] = headline(r, false);
-  const keys = ["chance", "travail", "horaires"].concat(p.appart ? ["appart"] : []);
   return `
     <section class="hero">${ring(r.score, colorOf(r))}
       <div><h2>${title}</h2><p>${text}</p></div></section>
-    <section class="grid">${keys.map(k => tile(k, r)).join("")}</section>
-    ${tipBox(adviceFor(r, p, false))}`;
+    ${listCard("good", "✅", "Bon pour aujourd'hui", goodFor(r, p, day))}
+    ${listCard("bad", "⛔", "À éviter", avoidFor(r, p, day))}
+    ${chanceCard(r.tiles.chance, luckyNumbers(p, r, day), r.best)}`;
 }
 
 function renderCouple(day) {
@@ -635,14 +749,28 @@ function renderCouple(day) {
   const [title, text] = headline(r, true);
   const mini = (p, x) => `<div class="mini">${ring(x.score, colorOf(x), true)}
     <div><strong>${p.label === "Moi" ? p.name : p.label}</strong><small>${headline(x, false)[0]}</small></div></div>`;
+  const good = [];
+  good.push(r.tiles.entente === "green" ? "Passer du temps ensemble, sortir à deux" : "Un moment calme à deux, à la maison");
+  if (r.tiles.appart === "green") good.push("Chercher l'appart ensemble, visiter");
+  if (r.startOk) good.push("Signer ou prendre une décision à deux");
+  good.push(`Vos rendez-vous importants vers ${hm(r.best.start)} – ${hm(r.best.end)}`);
+  const bad = [];
+  if (r.chandra) bad.push("Les sujets sensibles : l'un de vous est en chandrashtamam");
+  if (!r.startOk) { const n = nextStartDay(day, p1); bad.push("Signer à deux" + (n ? ` (plutôt ${n})` : "")); }
+  if (r.tiles.appart !== "green") bad.push("Les visites d'appart importantes");
+  bad.push(`Commencer quelque chose entre ${hm(r.rahuStart)} et ${hm(r.rahuEnd)}`);
+  // Chiffres communs d'abord, puis un sur deux pour chacun
+  const n1 = luckyNumbers(p1, r.a, day), n2 = luckyNumbers(p2, r.b, day);
+  const mix = n1.filter(n => n2.includes(n));
+  for (let i = 0; i < 5; i++) mix.push(n1[i], n2[i]);
+  const nums = mix.filter((n, i, a) => n !== undefined && a.indexOf(n) === i).slice(0, 5);
   return `
     <section class="hero">${ring(r.score, colorOf(r))}
       <div><h2>${title}</h2><p>${text}</p></div></section>
     <section class="duo">${mini(p1, r.a)}${mini(p2, r.b)}</section>
-    <section class="grid">
-      ${tile("entente", r)}${tile("chance", r)}${tile("appart", r, "Appart à deux")}${tile("horaires", r)}
-    </section>
-    ${tipBox(adviceFor(r, null, true))}`;
+    ${listCard("good", "✅", "Bon pour vous deux", good)}
+    ${listCard("bad", "⛔", "À éviter", bad)}
+    ${chanceCard(r.tiles.chance, nums, r.best, "Chance à deux")}`;
 }
 
 function renderDay(offset) {
